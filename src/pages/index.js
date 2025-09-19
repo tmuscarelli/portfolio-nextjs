@@ -6,20 +6,23 @@ import Technologies from '../components/Technologies/Technologies';
 import Timeline from '../components/TimeLine/TimeLine';
 import { Layout } from '../layout/Layout';
 import { Section } from '../styles/GlobalComponents';
+import Link from "next/link";
 
-const Home = () => {
+export default function Home() {
   return (
-    <Layout>
-      <Section grid>
-        <Hero />
-        <BgAnimation />
-      </Section>
-      <Projects />
-      <Technologies />
-      <Timeline />
-      <Acomplishments />
-    </Layout>
+    <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
+      <h1>Welcome to My Portfolio</h1>
+      <ul>
+        <li>
+          <Link href="/art">Art Projects</Link>
+        </li>
+        <li>
+          <Link href="/photos">Photography</Link>
+        </li>
+        <li>
+          <Link href="/code">Code Projects</Link>
+        </li>
+      </ul>
+    </div>
   );
-};
-
-export default Home;
+}
