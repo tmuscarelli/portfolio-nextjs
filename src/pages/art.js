@@ -1,7 +1,16 @@
 const tracks = [
+  { url: "https://soundcloud.com/fractalboom/bass-quake-2", title: "Bass Quake 2" },
+  { url: "https://soundcloud.com/fractalboom/ramada-in-the-desert", title: "Ramada in the Desert" },
   { url: "https://soundcloud.com/fractalboom/up-the-mountain", title: "Up The Mountain" },
-  { url: "https://soundcloud.com/fractalboom/thunder-circle", title: "Thunder Circle" },
+  { url: "https://soundcloud.com/fractalboom/spread-your-wings-remix", title: "Spread Your Wings Remix" },
   { url: "https://soundcloud.com/fractalboom/whirlwind-3", title: "Whirlwind 3" },
+  { url: "https://soundcloud.com/fractalboom/bottled-energy", title: "Bottled Energy" },
+  { url: "https://soundcloud.com/fractalboom/fountain-of-light", title: "Fountain of Light" },
+  { url: "https://soundcloud.com/fractalboom/saguaro-sunrise", title: "Saquaro Sunrise" },
+  { url: "https://soundcloud.com/fractalboom/born-to-roll-again", title: "Born To Roll" },
+  { url: "https://soundcloud.com/fractalboom/elephant-in-the-flowerbed-remix", title: "Elephant in the Flowerbed Remix" },
+  { url: "https://soundcloud.com/fractalboom/bass-quake-3", title: "Bass Quake 3" },
+  { url: "https://soundcloud.com/fractalboom/fountain-of-light-remix", title: "Fountain of Light Remix" },
   // ... add all tracks
 ];
 
