@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+// pages/photos.js
+import { useState, useEffect } from "react";
+import styles from "../styles/Photos.module.css";
 
-export default function PhotosPage() {
+export default function Photos() {
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -10,45 +12,38 @@ export default function PhotosPage() {
         const res = await fetch("http://3.22.6.53/drupal/jsonapi/node/photo");
         const data = await res.json();
 
-        const fetchedPhotos = [];
+        const processedPhotos = await Promise.all(
+          data.data.map(async node => {
+            let imageUrl = null;
+            const mediaId = node.relationships?.field_photo_image?.data?.id;
 
-        for (const node of data.data) {
-          let imageUrl = null;
-
-          // Step 1: fetch related media entity
-          const mediaLink = node.relationships.field_photo_image?.links?.related?.href;
-          if (mediaLink) {
-            try {
-              const mediaRes = await fetch(mediaLink);
+            if (mediaId) {
+              // Fetch media object
+              const mediaRes = await fetch(`http://3.22.6.53/drupal/jsonapi/media/image/${mediaId}`);
               const mediaData = await mediaRes.json();
+              const fileId = mediaData.data.relationships?.field_media_image?.data?.id;
 
-              // Step 2: fetch actual file entity
-              const fileLink = mediaData.data.relationships.field_media_image?.links?.related?.href;
-              if (fileLink) {
-                const fileRes = await fetch(fileLink);
+              if (fileId) {
+                // Fetch file object to get URL
+                const fileRes = await fetch(`http://3.22.6.53/drupal/jsonapi/file/file/${fileId}`);
                 const fileData = await fileRes.json();
-
-                imageUrl = fileData.data?.attributes?.uri?.url || null;
-
-                // Fix relative URL
-                if (imageUrl && imageUrl.startsWith("/")) {
-                  imageUrl = `http://3.22.6.53${imageUrl}`;
+                if (fileData.data.attributes.uri?.url) {
+                  // Final image URL
+                  imageUrl = `http://3.22.6.53${fileData.data.attributes.uri.url}`;
                 }
               }
-            } catch (err) {
-              console.error("Error fetching media/file for node:", node.id, err);
             }
-          }
 
-          fetchedPhotos.push({
-            id: node.id,
-            title: node.attributes.title,
-            imageUrl,
-          });
-        }
+            return {
+              id: node.id,
+              title: node.attributes.title,
+              imageUrl,
+            };
+          })
+        );
 
-        //console.log("Fetched Photos:", fetchedPhotos);
-        setPhotos(fetchedPhotos);
+        console.log("Processed Photos:", processedPhotos);
+        setPhotos(processedPhotos);
       } catch (err) {
         console.error("Error fetching photos:", err);
       } finally {
@@ -59,39 +54,23 @@ export default function PhotosPage() {
     fetchPhotos();
   }, []);
 
-  if (loading) return <p>Loading photos…</p>;
+  if (loading) return <p style={{ padding: "16px" }}>Loading photos...</p>;
 
   return (
-    <div style={{ padding: "2rem" }}>
-      <h1>My Photos</h1>
-      {photos.length === 0 && <p>No photos found.</p>}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: "1rem",
-        }}
-      >
-        {photos.map((photo) => (
-          <div key={photo.id} style={{ border: "1px solid #ddd", padding: "1rem" }}>
-            {photo.imageUrl ? (
-              <img
-                src={photo.imageUrl}
-                alt={photo.title}
-                style={{
-                  width: "100%",
-                  height: "200px",
-                  objectFit: "cover",
-                  display: "block",
-                }}
-              />
-            ) : (
-              <p>No image</p>
-            )}
-            <h3>{photo.title}</h3>
-          </div>
-        ))}
-      </div>
+    <div className={styles.photoGrid}>
+      {photos.length === 0 && <p>No Photos Found</p>}
+      {photos.map(photo => (
+        <div key={photo.id} className={styles.photoCard}>
+          {photo.imageUrl ? (
+            <a href={photo.imageUrl} target="_blank" rel="noopener noreferrer">
+              <img src={photo.imageUrl} alt={photo.title} className={styles.photoThumb} />
+            </a>
+          ) : (
+            <div className={styles.noImage}>No Image</div>
+          )}
+          <div className={styles.photoTitle}>{photo.title}</div>
+        </div>
+      ))}
     </div>
   );
 }
